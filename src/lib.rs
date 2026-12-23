@@ -4,6 +4,7 @@ pub mod desktop_entry;
 pub mod layout;
 pub mod output_scale;
 pub mod protocols;
+pub mod remote_input;
 pub mod session;
 pub mod sharp_zoom;
 pub mod stage;
