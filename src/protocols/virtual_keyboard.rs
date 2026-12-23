@@ -48,6 +48,9 @@ pub trait VirtualKeyboardBindingHandler {
     /// Returns `true` when a binding consumed the key press (it must not
     /// reach the focused client).
     fn virtual_key_binding(&mut self, modifiers: &ModifiersState, sym: Keysym) -> bool;
+
+    /// Whether keys and modifiers from `client`'s virtual keyboards count now.
+    fn accepts_virtual_keys(&self, client: &Client) -> bool;
 }
 
 #[derive(Debug)]
@@ -126,6 +129,7 @@ struct VirtualKeyboard {
     /// Keycodes forwarded to the focused client as pressed and not yet
     /// released, for [`release_forwarded`] to lift on destroy.
     forwarded: HashSet<u32>,
+    client: Option<Client>,
 }
 
 struct VirtualKeymap {
@@ -456,6 +460,33 @@ where
     }
 }
 
+/// Let go of every key and modifier held through the virtual keyboards of the
+/// clients `of` picks, as if each had been released.
+pub fn release_held_keys<D>(state: &mut D, seat: &Seat<D>, of: impl Fn(&Client) -> bool)
+where
+    D: SeatHandler + VirtualKeyboardBindingHandler + 'static,
+    D::KeyboardFocus: WaylandFocus + Clone,
+{
+    let mut forwarded = HashSet::new();
+    let mut found = false;
+    for kb in state.virtual_keyboard_bindings().keyboards.values_mut() {
+        if !kb.client.as_ref().is_some_and(&of) {
+            continue;
+        }
+        found = true;
+        forwarded.extend(kb.forwarded.drain());
+        kb.swallowed.clear();
+        if let Some(keymap) = kb.keymap.as_mut() {
+            keymap.state.update_mask(0, 0, 0, 0, 0, 0);
+            keymap.mods.update_with(&keymap.state);
+        }
+    }
+    if found {
+        release_forwarded(seat, &forwarded);
+        restore_seat_keymap(state, seat);
+    }
+}
+
 fn deliver_modifiers<D>(state: &mut D, seat: &Seat<D>, id: ObjectId)
 where
     D: SeatHandler + VirtualKeyboardBindingHandler + 'static,
@@ -566,7 +597,7 @@ where
     fn request(
         &self,
         state: &mut D,
-        _client: &Client,
+        client: &Client,
         _resource: &ZwpVirtualKeyboardManagerV1,
         request: zwp_virtual_keyboard_manager_v1::Request,
         _handle: &DisplayHandle,
@@ -577,10 +608,13 @@ where
         {
             let seat = Seat::<D>::from_resource(&seat).unwrap();
             let keyboard = data_init.init(id, VirtualKeyboardUserData { seat });
-            state
-                .virtual_keyboard_bindings()
-                .keyboards
-                .insert(keyboard.id(), VirtualKeyboard::default());
+            state.virtual_keyboard_bindings().keyboards.insert(
+                keyboard.id(),
+                VirtualKeyboard {
+                    client: Some(client.clone()),
+                    ..Default::default()
+                },
+            );
         }
     }
 }
@@ -593,13 +627,21 @@ where
     fn request(
         &self,
         state: &mut D,
-        _client: &Client,
+        client: &Client,
         resource: &ZwpVirtualKeyboardV1,
         request: zwp_virtual_keyboard_v1::Request,
         _handle: &DisplayHandle,
         _data_init: &mut DataInit<'_, D>,
     ) {
         let id = resource.id();
+        if matches!(
+            request,
+            zwp_virtual_keyboard_v1::Request::Key { .. }
+                | zwp_virtual_keyboard_v1::Request::Modifiers { .. }
+        ) && !state.accepts_virtual_keys(client)
+        {
+            return;
+        }
         match request {
             zwp_virtual_keyboard_v1::Request::Keymap { format, fd, size } => {
                 state

@@ -126,6 +126,7 @@ mod pull_cost;
 mod real_clients;
 mod relaunch;
 mod relaunch_line;
+mod remote_input;
 mod render_pixels;
 mod resize_actions;
 mod resize_band;

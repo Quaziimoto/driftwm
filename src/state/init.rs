@@ -192,6 +192,11 @@ impl DriftWm {
             SecurityContextState::new::<Self, _>(&dh, client_is_unrestricted);
         let virtual_keyboard_state =
             VirtualKeyboardManagerState::new::<Self, _>(&dh, client_is_unrestricted);
+        let virtual_pointer_state =
+            smithay::wayland::virtual_pointer::VirtualPointerManagerState::new::<Self, _>(
+                &dh,
+                client_is_unrestricted,
+            );
         let idle_inhibit_state = IdleInhibitManagerState::new::<Self>(&dh);
         let idle_notifier_state = IdleNotifierState::new(&dh, loop_handle.clone());
         let presentation_state = PresentationState::new::<Self>(&dh, 1); // CLOCK_MONOTONIC
@@ -379,6 +384,10 @@ impl DriftWm {
             keyboard_shortcuts_inhibit_state,
             virtual_keyboard_state,
             virtual_kb_bindings: Default::default(),
+            virtual_pointer_state,
+            remote_input: Default::default(),
+            remote_buttons: HashSet::new(),
+            last_physical_position: None,
             security_context_state,
             idle_inhibit_state,
             idle_inhibiting_surfaces: HashSet::new(),

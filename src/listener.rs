@@ -126,6 +126,7 @@ pub fn listen_wayland(
             tracing::info!("New client connected");
             let client = ClientState {
                 is_x_bridge: data.satellite.as_ref().is_some_and(|s| s.opened(&stream)),
+                is_remote: Default::default(),
                 ..ClientState::default()
             };
             if let Err(e) = data.display_handle.insert_client(stream, Arc::new(client)) {

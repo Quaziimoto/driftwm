@@ -1,13 +1,24 @@
 //! Whether a program may control the pointer and keyboard. Only the user moves
 //! this to [`RemoteInputState::Active`], and their own input takes it away.
 
+use serde::{Deserialize, Serialize};
+
 /// Pointer travel that counts as the user taking over, in logical pixels.
 /// Below it is a bumped desk or sensor jitter.
 const TAKEOVER_DISTANCE: f64 = 10.0;
 /// Travel older than this no longer counts towards [`TAKEOVER_DISTANCE`].
 const TAKEOVER_WINDOW_MS: u64 = 500;
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+/// What the user can ask for, over IPC.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RemoteInputCommand {
+    Start,
+    Pause,
+    Resume,
+    Stop,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RemoteInputState {
     #[default]
     Off,

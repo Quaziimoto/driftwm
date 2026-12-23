@@ -560,6 +560,7 @@ impl SecurityContextHandler for DriftWm {
                     compositor_state: Default::default(),
                     is_restricted: true,
                     is_x_bridge: false,
+                    is_remote: Default::default(),
                 });
                 if let Err(err) = state.display_handle.insert_client(client, data) {
                     tracing::warn!("failed to insert restricted client: {err}");
@@ -608,6 +609,10 @@ impl driftwm::protocols::virtual_keyboard::VirtualKeyboardBindingHandler for Dri
         let action = action.clone();
         self.execute_action(&action);
         true
+    }
+
+    fn accepts_virtual_keys(&self, client: &smithay::reexports::wayland_server::Client) -> bool {
+        self.remote_input.is_active() || !crate::state::client_is_remote(client)
     }
 }
 
@@ -1551,6 +1556,8 @@ impl SessionLockHandler for DriftWm {
             None => {}
         }
         tracing::info!("Session lock requested");
+        // First, so what it held is released to the desktop and not the locker.
+        self.stop_remote_input();
         let token = self.arm_pending_deadline();
         // A dark panel has no desktop to flash, and is the case most needing
         // this: the standard idle setup blanks it minutes before locking, and

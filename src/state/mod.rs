@@ -40,6 +40,7 @@ pub(crate) use recenter::Settle;
 mod redraw;
 mod relaunch;
 mod reload;
+mod remote_input;
 mod render_cache;
 mod resize;
 pub(crate) mod session_lock;
@@ -1060,6 +1061,13 @@ pub struct DriftWm {
     /// OSK input (see `protocols::virtual_keyboard`).
     pub virtual_kb_bindings: driftwm::protocols::virtual_keyboard::VirtualKeyboardBindings,
     #[allow(dead_code)]
+    pub virtual_pointer_state: smithay::wayland::virtual_pointer::VirtualPointerManagerState,
+    pub remote_input: driftwm::remote_input::RemoteInput,
+    /// Buttons held through virtual pointers, to release when the user takes over.
+    pub remote_buttons: HashSet<u32>,
+    /// Where the last absolute physical motion was, to tell travel from noise.
+    pub last_physical_position: Option<Point<f64, Logical>>,
+    #[allow(dead_code)]
     pub security_context_state: SecurityContextState,
     #[allow(dead_code)]
     pub idle_inhibit_state: IdleInhibitManagerState,
@@ -1547,6 +1555,9 @@ pub struct ClientState {
     /// True for the X bridge driftwm spawned, whose windows are told only
     /// their output's plain scale (`scale_to_tell`).
     pub is_x_bridge: bool,
+    /// True once the client has made a virtual pointer: from then on its virtual
+    /// keyboards need the user's permission too (see `state::remote_input`).
+    pub is_remote: std::sync::atomic::AtomicBool,
 }
 
 impl ClientData for ClientState {
@@ -1567,6 +1578,12 @@ impl ClientData for ClientState {
             );
         }
     }
+}
+
+pub(crate) fn client_is_remote(client: &smithay::reexports::wayland_server::Client) -> bool {
+    client
+        .get_data::<ClientState>()
+        .is_some_and(|d| d.is_remote.load(std::sync::atomic::Ordering::Relaxed))
 }
 
 pub(crate) fn client_is_unrestricted(client: &smithay::reexports::wayland_server::Client) -> bool {
@@ -1633,6 +1650,7 @@ impl DriftWm {
                 "virtual_kb_bindings",
                 self.virtual_kb_bindings.keyboard_count(),
             ),
+            ("remote_buttons", self.remote_buttons.len()),
             (
                 "virtual_keymaps_held",
                 self.virtual_kb_bindings.held_keymap_count(),

@@ -232,6 +232,7 @@ impl Fixture {
     pub fn add_x_bridge_client(&mut self) -> ClientId {
         self.connect_client(ClientState {
             is_x_bridge: true,
+            is_remote: Default::default(),
             ..ClientState::default()
         })
     }

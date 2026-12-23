@@ -1260,6 +1260,7 @@ pub fn init_udev(
                     }
                     data.clear_lock_frames();
                     data.confirm_lock_on_session_pause();
+                    data.pause_remote_input();
                     // The only reset a switch we didn't initiate ourselves
                     // (`chvt`, logind) ever reaches — the keyboard handler's two
                     // copies both hang off a key we intercepted.

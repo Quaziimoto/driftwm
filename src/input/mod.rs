@@ -222,6 +222,16 @@ impl DriftWm {
     where
         I::Device: 'static,
     {
+        self.pause_remote_input_for(&event);
+        self.dispatch_input_event(event);
+    }
+
+    /// Everything [`Self::process_input_event`] does except taking the event for
+    /// the user's own: a virtual pointer's events come in here.
+    pub(crate) fn dispatch_input_event<I: InputBackend>(&mut self, event: InputEvent<I>)
+    where
+        I::Device: 'static,
+    {
         if !self.is_relative_motion_to_locked_pointer(&event) {
             self.mark_all_dirty();
         }
