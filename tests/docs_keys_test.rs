@@ -123,6 +123,8 @@ fn rows() -> Vec<Row> {
             "spawn driftwm msg screenshot window -o - | wl-copy",
         ),
         walk("`Mod+Ctrl+Shift+Q`", Anywhere, "quit"),
+        walk("`Mod+Ctrl+R`", Anywhere, "resume-remote-input"),
+        walk("`Mod+Ctrl+Escape`", Anywhere, "stop-remote-input"),
         walk("`Mod+Q`", Anywhere, "close-window"),
         walk("`Mod+Shift+Q`", Anywhere, "suspend-window"),
         walk("`Mod+M`", Anywhere, "maximize-window-snapped"),

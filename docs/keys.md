@@ -28,6 +28,8 @@ Programs and session:
 | `Shift+Print` | Copy a region to the clipboard | `spawn grim -g \"$(slurp -d)\" - \| wl-copy` |
 | `Ctrl+Print` | Copy the focused window with its shadow, without what is behind it | `spawn driftwm msg screenshot window -o - \| wl-copy` |
 | `Mod+Ctrl+Shift+Q` | Quit driftwm | `quit` |
+| `Mod+Ctrl+R` | Let a program that controls the mouse go on after a pause | `resume-remote-input` |
+| `Mod+Ctrl+escape` | Stop a program that controls the mouse | `stop-remote-input` |
 
 Windows:
 

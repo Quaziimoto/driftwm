@@ -40,8 +40,8 @@ impl DriftWm {
         Ok(self.remote_input.state())
     }
 
-    pub(crate) fn toggle_remote_input(&mut self) {
-        let changed = self.remote_input.toggle();
+    pub(crate) fn resume_remote_input(&mut self) {
+        let changed = self.remote_input.resume();
         self.after_remote_input_change(changed);
     }
 
@@ -187,12 +187,10 @@ impl VirtualPointerHandler for DriftWm {
                     self.remote_pointer_to(area.loc + within);
                 }
             }
-            InputEvent::PointerMotion { event } => {
-                if client_of(&Event::device(&event)).is_some() {
-                    self.dispatch_input_event::<VirtualPointerBackend>(InputEvent::PointerMotion {
-                        event,
-                    });
-                }
+            InputEvent::PointerMotion { event } if client_of(&Event::device(&event)).is_some() => {
+                self.dispatch_input_event::<VirtualPointerBackend>(InputEvent::PointerMotion {
+                    event,
+                });
             }
             InputEvent::PointerButton { event } => {
                 let button = event.button_code();
@@ -211,12 +209,10 @@ impl VirtualPointerHandler for DriftWm {
                     });
                 }
             }
-            InputEvent::PointerAxis { event } => {
-                if client_of(&Event::device(&event)).is_some() {
-                    self.dispatch_input_event::<VirtualPointerBackend>(InputEvent::PointerAxis {
-                        event,
-                    });
-                }
+            InputEvent::PointerAxis { event } if client_of(&Event::device(&event)).is_some() => {
+                self.dispatch_input_event::<VirtualPointerBackend>(InputEvent::PointerAxis {
+                    event,
+                });
             }
             _ => {}
         }

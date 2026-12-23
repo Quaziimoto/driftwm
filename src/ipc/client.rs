@@ -2,6 +2,7 @@
 //! send one request, print the reply. Runs in the same binary but never starts
 //! a compositor.
 
+use driftwm::remote_input::{RemoteInputCommand, RemoteInputState};
 use std::io::{BufRead, BufReader, Write};
 use std::os::unix::fs::OpenOptionsExt;
 use std::os::unix::net::UnixStream;
@@ -253,6 +254,14 @@ pub enum Msg {
         #[arg(long)]
         short: bool,
     },
+    /// Print whether a program may control the mouse and keyboard (`off`,
+    /// `active` or `paused`), or change it.
+    ///
+    /// Using the mouse, keyboard, trackpad, touchscreen or pen pauses it, and
+    /// locking the screen stops it. It can't start while the screen is locked.
+    ///
+    /// `--json` reply: `{"Ok":{"RemoteInput":"Active"}}`.
+    RemoteInput { command: Option<RemoteInputArg> },
     /// Print the position of the pointer on the screens (logical pixels,
     /// Y-down, the numbers slurp prints) and the output it is on.
     ///
@@ -321,6 +330,19 @@ pub enum Msg {
     ///
     /// `--json` reply: `{"Ok":{"DebugCounters":{"decorations":2,"stage_entries":2}}}`.
     DebugCounters,
+}
+
+/// What `driftwm msg remote-input` changes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum RemoteInputArg {
+    /// Allow it
+    Start,
+    /// Hold it until `resume`
+    Pause,
+    /// Let it go on after a pause
+    Resume,
+    /// End it
+    Stop,
 }
 
 /// What `driftwm msg screenshot` captures.
@@ -499,6 +521,12 @@ fn to_request(msg: &Msg) -> Result<Request, String> {
         Msg::Cursor => Request::Cursor,
         Msg::State => Request::State,
         Msg::Bindings => Request::Bindings,
+        Msg::RemoteInput { command } => Request::RemoteInput(command.map(|c| match c {
+            RemoteInputArg::Start => RemoteInputCommand::Start,
+            RemoteInputArg::Pause => RemoteInputCommand::Pause,
+            RemoteInputArg::Resume => RemoteInputCommand::Resume,
+            RemoteInputArg::Stop => RemoteInputCommand::Stop,
+        })),
         Msg::DebugCounters => Request::DebugCounters,
         Msg::Subscribe => Request::Subscribe,
         Msg::Focus { app_id, id } => Request::Focus(window_selector(app_id, *id)),
@@ -778,6 +806,15 @@ fn print_response(out: &mut impl Write, response: Response) -> std::io::Result<(
         Response::Ok => writeln!(out, "ok"),
         Response::State(info) => print_state(out, &info),
         Response::Bindings(info) => print_bindings(out, &info),
+        Response::RemoteInput(state) => writeln!(
+            out,
+            "{}",
+            match state {
+                RemoteInputState::Off => "off",
+                RemoteInputState::Active => "active",
+                RemoteInputState::Paused => "paused",
+            }
+        ),
         Response::DebugCounters(counters) => {
             for (key, value) in counters {
                 writeln!(out, "{key}: {value}")?;

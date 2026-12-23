@@ -14,7 +14,8 @@ A cluster is a [group of snapped windows](snapping.md). `<dir>` is `up`, `down`,
 `resize-to-snap` take only the first four.
 
 Every action ends [fullscreen](windows.md#fullscreen) on the monitor that has the pointer, except
-`spawn`, `spawn-locked`, `reload-config`, `switch-layout`, `toggle-cursor-pan`, `set-trackpad`,
+`spawn`, `spawn-locked`, `reload-config`, `switch-layout`, `toggle-cursor-pan`, `resume-remote-input`,
+`stop-remote-input`, `set-trackpad`,
 `send-to-output`, `toggle-decoration` and `quit`.
 
 ## Programs
@@ -87,6 +88,8 @@ Every action ends [fullscreen](windows.md#fullscreen) on the monitor that has th
 | --- | --- |
 | `send-cursor-to-output <dir>` | Move the pointer to the monitor in that direction. |
 | `toggle-cursor-pan` | Turn the edge pan of the pointer on or off, see `[navigation.edge_pan]`. |
+| `resume-remote-input` | Let the program that controls the mouse and keyboard go on after a pause. |
+| `stop-remote-input` | Stop it. `driftwm msg remote-input start` allows it again. |
 | `set-trackpad on\|off\|toggle` | Turn every trackpad on or off, until driftwm quits. |
 | `switch-layout <target>` | Change the keyboard layout: next, prev, or its number, where 0 is the first. As a key or a tap it also works while the screen is locked. |
 | `reload-config` | Read the config file again. |

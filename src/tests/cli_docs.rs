@@ -53,6 +53,10 @@ const EXAMPLES: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "driftwm msg remote-input",
+        &["driftwm msg remote-input", "driftwm msg remote-input start"],
+    ),
+    (
         "driftwm msg subscribe",
         &["driftwm msg --json subscribe | jq --unbuffered -r '.State.zoom'"],
     ),

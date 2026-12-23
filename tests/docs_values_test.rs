@@ -1414,6 +1414,8 @@ fn the_names_of_the_actions_are_the_actions() {
         Action::SwitchLayout(_) => "switch-layout",
         Action::ReloadConfig => "reload-config",
         Action::ToggleCursorPan => "toggle-cursor-pan",
+        Action::ResumeRemoteInput => "resume-remote-input",
+        Action::StopRemoteInput => "stop-remote-input",
         Action::SetTrackpad(_) => "set-trackpad",
         Action::Quit => "quit",
     });
@@ -1443,6 +1445,8 @@ fn ends_fullscreen_per_test(action: &Action) -> bool {
         | Action::ReloadConfig
         | Action::SwitchLayout(_)
         | Action::ToggleCursorPan
+        | Action::ResumeRemoteInput
+        | Action::StopRemoteInput
         | Action::SetTrackpad(_)
         | Action::SendToOutput(_)
         | Action::ToggleDecoration(_)

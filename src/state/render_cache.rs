@@ -97,6 +97,9 @@ pub struct RenderCache {
     /// The canvas line's and the void's element ids, with the canvas rect they
     /// were minted for. Shared by every output.
     pub canvas_edge_ids: Option<(CanvasBounds, [Id; 8])>,
+    /// The remote-input frame's element ids, four for each of its two colours:
+    /// the damage tracker does not compare a solid's colour.
+    pub remote_frame_ids: [Id; 8],
     /// Pass-through fragment shader cloned into each `BgChunkCache`.
     pub chunk_bg_shader: Option<GlesTexProgram>,
     pub cached_tile_chunks: HashMap<String, crate::render::BgChunkCache>,
@@ -139,6 +142,7 @@ impl RenderCache {
             cached_error_bar: HashMap::new(),
             cached_outlines: HashMap::new(),
             canvas_edge_ids: None,
+            remote_frame_ids: std::array::from_fn(|_| Id::new()),
             chunk_bg_shader: None,
             cached_tile_chunks: HashMap::new(),
             cached_shader_chunks: HashMap::new(),

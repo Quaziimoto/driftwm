@@ -130,6 +130,25 @@ the list beside it, so count windows by `id` and not by `app_id`.
 moves, and nothing in between. Each line is the whole state, not "this window opened". Compare two
 lines to see what changed. The [JSON of a line](ipc-protocol.md#events) is the same as that of `state`.
 
+## Programs that control the mouse
+
+A program can move the mouse, click and type through the virtual pointer and virtual
+keyboard protocols. driftwm ignores its mouse until you allow it:
+
+```bash
+driftwm msg remote-input start
+```
+
+- An orange frame around the screen shows that it has control.
+- Move the mouse, or use a key, the trackpad, the touchscreen or a pen, and it is paused. The frame
+  turns gray, and everything it held is released.
+- `Mod+Ctrl+R` lets it go on, `Mod+Ctrl+Escape` stops it.
+- Locking the screen stops it.
+
+Its keyboard is held back in the same way. An on-screen keyboard has no virtual mouse, so it always
+works. This protects against accidents, not against a hostile program: one that can run commands as
+you can also run `driftwm msg remote-input resume`.
+
 ## Debug counters
 
 `debug-counters` prints the sizes of driftwm's internal lists, and how many monitors show an app's

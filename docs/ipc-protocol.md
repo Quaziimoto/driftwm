@@ -53,6 +53,7 @@ A window is its `id` as a number, or a part of its `app_id` as a string, see
 | state             | `"State"`                                                                           |
 | bindings          | `"Bindings"`                                                                        |
 | subscribe         | `"Subscribe"`                                                                       |
+| remote input      | `{"RemoteInput":null}` (get) / `{"RemoteInput":"Start"}` / `{"RemoteInput":"Pause"}` / `{"RemoteInput":"Resume"}` / `{"RemoteInput":"Stop"}` |
 | debug counters    | `"DebugCounters"` (reply keys are unstable; see [Debug counters](ipc.md#debug-counters))  |
 
 Limits, beyond which the reply is an `Err`:
@@ -88,6 +89,7 @@ second. It takes up to 1024 connections.
 {"Ok":{"Bookmarks":{"mail":[500.0,300.0]}}}     // bookmark list (sorted by name)
 {"Ok":{"Screenshot":{"path":"/abs/shot.png","width":1920,"height":1080}}}
 {"Ok":"Ok"}                          // action / close / suspend / relaunch / relaunch-command set, clear / bookmark delete / subscribe (the ack)
+{"Ok":{"RemoteInput":"Active"}}      // or "Off", "Paused"
 {"Ok":{"DebugCounters":{"decorations":2,"stage_entries":2}}}   // abridged
 {"Ok":{"State":{"camera":[-960.0,-600.0],"zoom":1.0,
   "canvas":{"mode":"Fixed","position":[0,0],"size":[4000,3000]},

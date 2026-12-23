@@ -13,6 +13,7 @@ mod elements;
 mod error_bar;
 mod layers;
 mod lifecycle;
+mod remote_frame;
 mod renderer;
 mod screenshot;
 mod shader_chunks;
@@ -1414,6 +1415,8 @@ where
     if !error_bar.is_empty() {
         all_elements.splice(cursor_count..cursor_count, error_bar);
     }
+    let remote_frame = remote_frame::build_remote_frame_elements(state, output);
+    all_elements.splice(cursor_count..cursor_count, remote_frame);
 
     all_elements
 }

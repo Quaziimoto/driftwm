@@ -50,7 +50,7 @@ const WINDOW_RGBA: [u8; 4] = [255, 0, 0, 255];
 
 /// A fixture with a renderer and one output of `physical` px at `scale`.
 /// `None` when this machine has no EGL.
-fn scene(toml: &str, physical: (u16, u16), scale: f64) -> Option<(Fixture, Output)> {
+pub(super) fn scene(toml: &str, physical: (u16, u16), scale: f64) -> Option<(Fixture, Output)> {
     let renderer = gl::surfaceless_renderer("canvas edge")?;
     let mut f = Fixture::with_config(config(toml));
     f.skip_baseline_check();
@@ -59,7 +59,7 @@ fn scene(toml: &str, physical: (u16, u16), scale: f64) -> Option<(Fixture, Outpu
     Some((f, output))
 }
 
-fn teardown(mut f: Fixture, output: &Output) {
+pub(super) fn teardown(mut f: Fixture, output: &Output) {
     f.state().render.remove_output(&output.name());
     gl::uninstall(&mut f);
 }
@@ -82,7 +82,7 @@ fn compose(f: &mut Fixture, output: &Output) -> Vec<OutputRenderElements> {
     elements
 }
 
-fn frame(f: &mut Fixture, output: &Output) -> RgbaImage {
+pub(super) fn frame(f: &mut Fixture, output: &Output) -> RgbaImage {
     let mut backend = f.state().backend.take().expect("renderer installed");
     let size = output
         .current_transform()

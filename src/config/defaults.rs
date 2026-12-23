@@ -33,6 +33,20 @@ pub(super) fn default_bindings(mod_key: ModKey) -> HashMap<KeyCombo, Action> {
     let mut bindings = HashMap::from([
         (
             KeyCombo {
+                modifiers: m_ctrl.clone(),
+                sym: Keysym::from(keysyms::KEY_r),
+            },
+            Action::ResumeRemoteInput,
+        ),
+        (
+            KeyCombo {
+                modifiers: m_ctrl.clone(),
+                sym: Keysym::from(keysyms::KEY_Escape),
+            },
+            Action::StopRemoteInput,
+        ),
+        (
+            KeyCombo {
                 modifiers: m.clone(),
                 sym: Keysym::from(keysyms::KEY_Return),
             },

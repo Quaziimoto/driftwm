@@ -98,6 +98,8 @@ impl fmt::Display for Action {
             Action::SwitchLayout(target) => write!(f, "switch-layout {target}"),
             Action::ReloadConfig => f.write_str("reload-config"),
             Action::ToggleCursorPan => f.write_str("toggle-cursor-pan"),
+            Action::ResumeRemoteInput => f.write_str("resume-remote-input"),
+            Action::StopRemoteInput => f.write_str("stop-remote-input"),
             Action::SetTrackpad(state) => write!(f, "set-trackpad {state}"),
             Action::Quit => f.write_str("quit"),
         }

@@ -78,7 +78,9 @@ pub enum Action {
     CenterWindow,
     CenterNearest(Direction),
     FocusNearest(Direction),
-    CycleWindows { backward: bool },
+    CycleWindows {
+        backward: bool,
+    },
     HomeToggle,
     GoToBookmark(String),
     SetBookmark(String),
@@ -100,6 +102,10 @@ pub enum Action {
     SwitchLayout(LayoutSwitch),
     ReloadConfig,
     ToggleCursorPan,
+    /// Let a paused program go on. There is no toggle: the key press of a
+    /// binding is the user's own input, so it has already paused it.
+    ResumeRemoteInput,
+    StopRemoteInput,
     SetTrackpad(TrackpadState),
     Quit,
 }
@@ -145,6 +151,8 @@ impl Action {
                 | Action::ReloadConfig
                 | Action::SwitchLayout(_)
                 | Action::ToggleCursorPan
+                | Action::ResumeRemoteInput
+                | Action::StopRemoteInput
                 | Action::SetTrackpad(_)
                 | Action::SendToOutput(_)
                 | Action::ToggleDecoration(_)

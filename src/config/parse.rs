@@ -253,6 +253,8 @@ pub fn parse_action(s: &str) -> Result<Action, String> {
         }
         "reload-config" => Ok(Action::ReloadConfig),
         "toggle-cursor-pan" => Ok(Action::ToggleCursorPan),
+        "resume-remote-input" => Ok(Action::ResumeRemoteInput),
+        "stop-remote-input" => Ok(Action::StopRemoteInput),
         "set-trackpad" => {
             let state = match arg {
                 None => return Err("set-trackpad requires on, off, or toggle".to_string()),
@@ -298,6 +300,7 @@ pub const ACTION_NAMES: &[(&str, &str)] = &[
     ("quit", "quit"),
     ("reload-config", "reload-config"),
     ("resize-to-snap", "resize-to-snap right"),
+    ("resume-remote-input", "resume-remote-input"),
     ("send-cursor-to-output", "send-cursor-to-output up"),
     ("send-to-output", "send-to-output up"),
     ("set-bookmark", "set-bookmark 1"),
@@ -305,6 +308,7 @@ pub const ACTION_NAMES: &[(&str, &str)] = &[
     ("shrink-window", "shrink-window up"),
     ("spawn", "spawn foo"),
     ("spawn-locked", "spawn-locked foo"),
+    ("stop-remote-input", "stop-remote-input"),
     ("suspend-window", "suspend-window"),
     ("switch-layout", "switch-layout next"),
     ("toggle-cursor-pan", "toggle-cursor-pan"),
@@ -774,6 +778,8 @@ mod tests {
             Action::SwitchLayout(_) => "switch-layout",
             Action::ReloadConfig => "reload-config",
             Action::ToggleCursorPan => "toggle-cursor-pan",
+            Action::ResumeRemoteInput => "resume-remote-input",
+            Action::StopRemoteInput => "stop-remote-input",
             Action::SetTrackpad(_) => "set-trackpad",
             Action::Quit => "quit",
         }

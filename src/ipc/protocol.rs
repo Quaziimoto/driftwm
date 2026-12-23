@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use driftwm::remote_input::{RemoteInputCommand, RemoteInputState};
 use serde::{Deserialize, Serialize};
 
 /// Selects a window: by stable id (JSON number) or case-insensitive `app_id`
@@ -38,6 +39,9 @@ pub enum Request {
     /// The effective keyboard, tap, mouse, gesture and touch bindings: built-in
     /// defaults merged with the user's config, as currently loaded.
     Bindings,
+    /// Read (`None`) or change whether a program may control the pointer and
+    /// keyboard. The reply is the state afterwards.
+    RemoteInput(Option<RemoteInputCommand>),
     /// Sizes of the compositor's leak-prone internal collections, keyed by
     /// field name. A debug/introspection endpoint — the keys are unstable
     /// implementation detail, not a compatibility surface.
@@ -186,6 +190,7 @@ pub enum Response {
     /// Boxed so the whole-state snapshot doesn't bloat every other (tiny)
     /// reply variant. Serde-transparent, so the wire shape is unchanged.
     State(Box<StateInfo>),
+    RemoteInput(RemoteInputState),
     DebugCounters(BTreeMap<String, usize>),
     Bindings(BindingsInfo),
     Focused(Option<FocusedWindow>),
@@ -505,6 +510,8 @@ mod tests {
             Request::State,
             Request::Bindings,
             Request::DebugCounters,
+            Request::RemoteInput(None),
+            Request::RemoteInput(Some(RemoteInputCommand::Start)),
             Request::Subscribe,
             Request::Focus(None),
             Request::Focus(Some(WindowSelector::AppId("alacritty".into()))),

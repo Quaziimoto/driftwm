@@ -501,6 +501,8 @@
 # # Other actions:
 # #   send-cursor-to-output <dir> — move the pointer to the monitor in that direction
 # #   toggle-cursor-pan       — turn the edge pan of the pointer on or off, see `[navigation.edge_pan]`
+# #   resume-remote-input     — let the program that controls the mouse and keyboard go on after a pause
+# #   stop-remote-input       — stop it. `driftwm msg remote-input start` allows it again
 # #   set-trackpad on|off|toggle — turn every trackpad on or off, until driftwm quits
 # #   switch-layout <target>  — change the keyboard layout: next, prev, or its number, where 0 is the first. As a key
 # #                             or a tap it also works while the screen is locked
@@ -522,6 +524,8 @@
 # "shift+Print" = "spawn grim -g \"$(slurp -d)\" - | wl-copy"  # copy a region to the clipboard
 # "ctrl+Print" = "spawn driftwm msg screenshot window -o - | wl-copy"  # copy the focused window with its shadow, without what is behind it
 # "mod+ctrl+shift+q" = "quit"      # quit driftwm
+# "mod+ctrl+r" = "resume-remote-input"  # let a program that controls the mouse go on after a pause
+# "mod+ctrl+escape" = "stop-remote-input"  # stop a program that controls the mouse
 # # Windows:
 # "mod+q" = "close-window"         # close the focused window
 # "mod+shift+q" = "suspend-window" # suspend it: the app closes and leaves a stand-in

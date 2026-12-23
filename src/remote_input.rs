@@ -59,10 +59,6 @@ impl RemoteInput {
         self.state == RemoteInputState::Paused && self.set(RemoteInputState::Active)
     }
 
-    pub fn toggle(&mut self) -> bool {
-        self.pause() || self.resume()
-    }
-
     /// The user moved a physical pointer by `(dx, dy)` logical pixels.
     pub fn note_motion(&mut self, dx: f64, dy: f64, now_ms: u64) -> bool {
         if !self.is_active() {
@@ -96,7 +92,7 @@ mod tests {
     #[test]
     fn it_starts_off_and_only_start_leaves_off() {
         let mut remote = RemoteInput::default();
-        assert!(!remote.pause() && !remote.resume() && !remote.toggle());
+        assert!(!remote.pause() && !remote.resume());
         assert!(!remote.note_motion(500.0, 0.0, 1));
         assert_eq!(remote.state(), RemoteInputState::Off);
         assert!(remote.start());
@@ -104,14 +100,11 @@ mod tests {
     }
 
     #[test]
-    fn pause_resume_toggle_and_stop() {
+    fn pause_resume_and_stop() {
         let mut remote = active();
         assert!(remote.pause());
         assert!(!remote.pause());
         assert!(remote.resume());
-        assert!(remote.toggle());
-        assert_eq!(remote.state(), RemoteInputState::Paused);
-        assert!(remote.toggle());
         assert!(remote.is_active());
         assert!(remote.pause() && remote.stop());
         assert_eq!(remote.state(), RemoteInputState::Off);

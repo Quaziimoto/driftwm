@@ -68,6 +68,7 @@ driftwm msg --json focus --id 5
 | [`zoom`](#driftwm-msg-zoom) | Get the zoom, or set it to `<level>` |
 | [`bookmark`](#driftwm-msg-bookmark) | List the bookmarks, get or set one by `<name>`, or delete it with `--delete` |
 | [`layout`](#driftwm-msg-layout) | Print the keyboard layout in use (full XKB name, e.g. `English (US)`) |
+| [`remote-input`](#driftwm-msg-remote-input) | Print whether a program may control the mouse and keyboard (`off`, `active` or `paused`), or change it |
 | [`cursor`](#driftwm-msg-cursor) | Print the position of the pointer on the screens (logical pixels, Y-down, the numbers slurp prints) and the output it is on |
 | [`action`](#driftwm-msg-action) | Run an action, e.g. `action close-window`, `action switch-layout next` |
 | [`screenshot`](#driftwm-msg-screenshot) | Save a picture of the canvas as PNG. Without a subcommand: what the active output shows of the canvas |
@@ -366,6 +367,23 @@ Print the keyboard layout in use (full XKB name, e.g. `English (US)`).
 
 ```bash
 driftwm msg layout --short
+```
+
+#### `driftwm msg remote-input`
+
+```
+driftwm msg remote-input [COMMAND]
+```
+
+Print whether a program may control the mouse and keyboard (`off`, `active` or `paused`), or change it.
+
+Using the mouse, keyboard, trackpad, touchscreen or pen pauses it, and locking the screen stops it. It can't start while the screen is locked.
+
+`--json` reply: `{"Ok":{"RemoteInput":"Active"}}`.
+
+```bash
+driftwm msg remote-input
+driftwm msg remote-input start
 ```
 
 #### `driftwm msg cursor`

@@ -787,6 +787,8 @@ impl DriftWm {
             Action::ToggleCursorPan => {
                 self.set_cursor_edge_pan(!self.cursor_edge_pan);
             }
+            Action::ResumeRemoteInput => self.resume_remote_input(),
+            Action::StopRemoteInput => self.stop_remote_input(),
             Action::SetTrackpad(state) => self.set_trackpad(state),
             Action::Quit => {
                 tracing::info!("Quit action triggered — stopping compositor");

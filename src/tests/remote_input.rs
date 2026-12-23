@@ -332,3 +332,84 @@ fn an_on_screen_keyboard_types_whatever_the_state() {
         assert_eq!(s.app_keys(), [(KEY_A, 1), (KEY_A, 0)], "{command:?}");
     }
 }
+
+#[test]
+fn the_default_keys_resume_and_stop_it() {
+    const LEFT_META: u32 = 125;
+    const LEFT_CTRL: u32 = 29;
+    const KEY_R: u32 = 19;
+    const KEY_ESC: u32 = 1;
+    let mut s = scene();
+    s.set(RemoteInputCommand::Start);
+    super::input_backend::combo(&mut s.f, &[LEFT_META, LEFT_CTRL, KEY_R]);
+    assert_eq!(s.state(), RemoteInputState::Active);
+    super::input_backend::combo(&mut s.f, &[LEFT_META, LEFT_CTRL, KEY_ESC]);
+    assert_eq!(s.state(), RemoteInputState::Off);
+    super::input_backend::combo(&mut s.f, &[LEFT_META, LEFT_CTRL, KEY_R]);
+    assert_eq!(s.state(), RemoteInputState::Off, "resuming never starts it");
+}
+
+#[test]
+fn the_command_reads_and_changes_it() {
+    use crate::ipc::protocol::{Request, Response};
+    let mut s = scene();
+    for (command, state) in [
+        (None, RemoteInputState::Off),
+        (Some(RemoteInputCommand::Start), RemoteInputState::Active),
+        (Some(RemoteInputCommand::Pause), RemoteInputState::Paused),
+        (None, RemoteInputState::Paused),
+        (Some(RemoteInputCommand::Resume), RemoteInputState::Active),
+        (Some(RemoteInputCommand::Stop), RemoteInputState::Off),
+    ] {
+        assert_eq!(
+            crate::ipc::dispatch(Request::RemoteInput(command), s.f.state()),
+            Ok(Response::RemoteInput(state)),
+            "{command:?}"
+        );
+    }
+}
+
+/// On the screen itself, over a window and past the edges of the frame.
+#[test]
+#[ignore = "needs Mesa surfaceless EGL; run with --include-ignored"]
+fn a_frame_shows_who_has_control() {
+    use super::canvas_edge_pixels::{frame, scene, teardown};
+    let _gl = super::gl::lock();
+    const NOTHING: [u8; 4] = [0, 0, 0, 0];
+    const ORANGE: [u8; 4] = [255, 115, 0, 255];
+    const GRAY: [u8; 4] = [140, 140, 140, 255];
+    let toml = "[background]\ntype = \"none\"\n";
+    let Some((mut f, output)) = scene(toml, (300, 200), 1.5) else {
+        return;
+    };
+    for (command, color) in [
+        (RemoteInputCommand::Stop, NOTHING),
+        (RemoteInputCommand::Start, ORANGE),
+        (RemoteInputCommand::Pause, GRAY),
+        (RemoteInputCommand::Stop, NOTHING),
+    ] {
+        f.state().set_remote_input(command).unwrap();
+        let img = frame(&mut f, &output);
+        let is = |x: u32, y: u32, want: [u8; 4]| {
+            let got = img.get_pixel(x, y).0;
+            assert!(
+                got.iter().zip(want).all(|(a, b)| a.abs_diff(b) <= 1),
+                "{command:?} at ({x}, {y}): {got:?}, not {want:?}"
+            );
+        };
+        for (x, y) in [
+            (0, 0),
+            (299, 199),
+            (150, 5),
+            (150, 194),
+            (5, 100),
+            (294, 100),
+        ] {
+            is(x, y, color);
+        }
+        for (x, y) in [(150, 6), (150, 193), (6, 100), (293, 100), (150, 100)] {
+            is(x, y, NOTHING);
+        }
+    }
+    teardown(f, &output);
+}

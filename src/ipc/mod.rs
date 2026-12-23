@@ -275,6 +275,10 @@ pub(crate) fn dispatch(request: Request, state: &mut DriftWm) -> Reply {
         Request::Cursor => cmd_cursor(state),
         Request::State => Ok(cmd_state(state)),
         Request::Bindings => Ok(Response::Bindings(bindings_info(&state.config))),
+        Request::RemoteInput(None) => Ok(Response::RemoteInput(state.remote_input.state())),
+        Request::RemoteInput(Some(command)) => {
+            state.set_remote_input(command).map(Response::RemoteInput)
+        }
         Request::DebugCounters => Ok(Response::DebugCounters(state.debug_counters())),
         // Handled in serve_connection, which has the raw stream Subscribe needs.
         Request::Subscribe => unreachable!("Subscribe is handled before dispatch"),
